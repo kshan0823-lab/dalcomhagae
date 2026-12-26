@@ -1,0 +1,145 @@
+:root{--bg:#F8F4E7;--text:#543B22;--point:#4A5720;--p:1;--k:1}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth;scrollbar-gutter:stable}
+html:has(dialog[open]){overflow:hidden}
+body{background:var(--bg);color:var(--text);font:400 16px/1.7 Pretendard,"Noto Sans KR",sans-serif;word-break:keep-all}
+h1,h2{font:700 32px/1.35 "Gowun Batang",serif;text-wrap:balance}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--point);outline-offset:3px}
+.skip{position:fixed;z-index:20;left:16px;top:-80px;padding:12px 16px;background:var(--bg)}
+.skip:focus{top:12px}
+
+.top{position:fixed;z-index:10;inset:0 0 auto;display:flex;justify-content:space-between;align-items:center;padding:10px 20px;
+  background:rgb(248 244 231/.92)}
+.brand{padding:8px 0;font:700 20px/1.4 "Gowun Batang",serif;color:var(--point);text-decoration:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 32px;border-radius:10px;
+  background:var(--point);color:var(--bg);font-weight:600;text-decoration:none}
+.btn.small{min-height:48px;padding:0 18px;font-size:15px}
+.actions{display:flex;gap:8px}
+.music{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:48px;min-height:48px;padding:0 14px;
+  border:1px solid var(--point);border-radius:10px;background:transparent;color:var(--point);font:600 15px/1 Pretendard,"Noto Sans KR",sans-serif;cursor:pointer}
+.music[hidden]{display:none}
+.music[aria-pressed=true] .off{display:none}
+button.btn{border:0;font-family:inherit;font-size:inherit;cursor:pointer}
+.btn.line{border:1px solid var(--point);background:transparent;color:var(--point)}
+
+/* 방문 예약 창 */
+dialog{width:min(480px,calc(100vw - 32px));max-height:calc(100dvh - 32px);margin:auto;padding:28px 24px;overflow:auto;border:0;border-radius:16px;
+  background:var(--bg);color:var(--text);font-size:16px}
+dialog::backdrop{background:rgb(40 26 14/.6)}
+dialog h2{padding-right:44px;font-size:28px}
+dialog h2:focus-visible{outline:0}
+dialog .close{position:absolute;top:16px;right:12px;width:48px;height:48px;border:0;border-radius:10px;background:none;color:inherit;font-size:28px;line-height:1;cursor:pointer}
+dialog .hint{margin-bottom:16px}
+dialog label{display:block;margin-bottom:14px;font-weight:600}
+dialog input,dialog select{display:block;width:100%;min-width:0;height:48px;margin-top:4px;padding:0 12px;border:1px solid #8A7355;border-radius:10px;
+  background:#fff;color:var(--text);font:400 16px/1.4 Pretendard,"Noto Sans KR",sans-serif}
+dialog input::placeholder{color:#7D6A52}
+dialog .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (max-width:400px){dialog .pair input{padding:0 8px;font-size:15px}}
+dialog .btn{width:100%;margin-top:8px;padding:0 12px}
+dialog dl{margin:20px 0}
+dialog dl div{display:flex;gap:16px;padding:10px 0;border-bottom:1px solid rgb(84 59 34/.25)}
+dialog dt{flex:0 0 72px;font-weight:600}
+dialog dd{min-width:0;overflow-wrap:anywhere}
+.btn[hidden]{display:none}
+.btn:disabled{opacity:.6;cursor:wait}
+dialog .pair:has(#reserve-done:not([hidden])){grid-template-columns:1fr}
+dialog .warn{background:#F6DDD3;color:#7A2414}
+dialog .agree{margin-bottom:8px;font-size:14px}
+dialog .agree label{display:flex;align-items:center;gap:10px;min-height:44px;margin:0;font-size:15px}
+dialog .agree input{flex:none;width:22px;height:22px;margin:0;accent-color:var(--point)}
+dialog .notice{margin-bottom:12px;padding:12px 14px;border-radius:10px;background:rgb(74 87 32/.12);font-weight:600}
+
+/* 화면을 고정한 채 화면 높이의 2배만큼 스크롤 */
+.scene{height:300vh;height:300svh;--f:10}
+.stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+/* 겹이 서로 어긋나지 않도록 사진 비율의 상자 하나에 모두 담는다 */
+.art{position:absolute;overflow:hidden;container-type:size}
+.layer{position:absolute;inset:0;width:100%;height:100%;will-change:transform}
+/* --p 장면 진행도 0→1, --k 이동량 배율, --f 앞 겹 이동량(%) */
+.back{transform:translateY(calc((var(--p)*6 - 3)*var(--k)*1cqh)) scale(1.08)}
+.mid{transform:translateY(calc((1 - var(--p))*3*var(--k)*1cqh))}
+.front{transform:translateY(calc((1 - var(--p))*var(--f)*var(--k)*1cqh))}
+/* 바닥이 보이는 장면은 배경을 조금만 움직이고, 끝에서 원본 사진과 똑같이 맞춘다 */
+.s1 .back,.s4 .back{transform:translateY(calc((var(--p) - 1)*1.4*var(--k)*1cqh)) scale(calc(1.03 - var(--p)*.03))}
+
+.float{position:absolute;inset:0}
+.float img{position:absolute;left:var(--x);top:var(--y);width:var(--w)}
+/* 1 잎: 비스듬히 내려오며 회전 */
+.s1 .float img{transform:translate(calc((var(--p) - 1)*var(--s)*var(--k)*14cqw),calc((var(--p) - .6)*var(--s)*var(--k)*45cqh)) rotate(calc((var(--p) - 1)*15deg))}
+/* 2 비눗방울: 떠오르며 좌우로 흔들림 */
+.s2 .float{transform:translateY(calc((1 - var(--p))*25*var(--k)*1cqh))}
+.s2 .float img{transform:translate(calc(var(--sway,0)*var(--s)*var(--k)*.8cqw),calc((.5 - var(--p))*var(--s)*var(--k)*8cqh))}
+/* 3 간식 든 손: 화면 밖에서 원래 자리로 */
+.hand{position:absolute;left:74.6%;top:27.74%;width:25.4%;transform:translateX(calc((1 - var(--h,1))*108%))}
+/* 4 노을빛 알갱이 */
+.motes{position:absolute;inset:0}
+.motes i{position:absolute;left:var(--x);top:var(--y);width:var(--d);height:var(--d);border-radius:50%;
+  background:radial-gradient(circle,rgb(255 236 200/.95),rgb(255 214 150/.45) 45%,transparent 70%);
+  opacity:calc(1 - var(--p)*.75);transform:translate(calc(var(--p)*var(--s)*var(--k)*-6cqw),calc(var(--p)*var(--s)*var(--k)*-22cqh))}
+
+.copy{position:absolute;opacity:var(--c,1);transform:translateY(calc((1 - var(--c,1))*24px))}
+/* 첫 장면 문구는 스크롤 전에 보여야 하므로 페이지가 열릴 때 떠오른다 */
+.s1 .copy{animation:rise .8s .3s ease-out both}
+@keyframes rise{from{opacity:0;transform:translateY(24px)}}
+
+.promo{padding:96px 24px 0;text-align:center}
+.promo video{display:block;width:100%;max-width:1080px;height:auto;aspect-ratio:16/9;margin:32px auto 0;border-radius:16px;background:var(--text)}
+
+.booking{padding:96px 24px;text-align:center}
+.booking dl{display:grid;gap:0 48px;max-width:760px;margin:40px auto;text-align:left}
+.booking dl div{display:flex;gap:16px;padding:16px 0;border-bottom:1px solid rgb(84 59 34/.25)}
+.booking dt{flex:0 0 96px;font-weight:600}
+footer{padding:32px 24px;text-align:center;font-size:14px}
+
+/* PC: 화면을 가득 채움(사진 비율 2527:1512) */
+@media (min-width:768px){
+  body{font-size:18px}
+  h1,h2{font-size:clamp(36px,3.9vw,56px)}
+  .top{padding:10px 5vw}
+  .art{--w0:max(100vw,167.13vh);width:var(--w0);height:calc(var(--w0)*1512/2527);left:calc((100vw - var(--w0))*var(--fx,.5));bottom:0}
+  .s2{--fx:.45}.s3{--fx:1}.s4{--fx:.35}
+  .copy{right:5vw;width:min(46vw,680px);text-align:right}
+  .s2 .copy{top:max(100px,13vh)}
+  .s3 .copy{bottom:22vh;width:min(26vw,480px)}
+  .glow::before{content:"";position:absolute;z-index:-1;inset:-70px -10vw -60px -90px;
+    background:radial-gradient(closest-side,rgb(248 244 231/.78),rgb(248 244 231/.6) 55%,transparent)}
+  .card{width:auto;max-width:min(40vw,520px);padding:28px 32px;border-radius:16px;background:rgb(248 244 231/.93);text-align:left}
+  .s1 .copy{bottom:9vh}
+  .s4 .copy{top:max(100px,13vh)}
+  .booking dl{grid-template-columns:1fr 1fr}
+}
+/* 세로로 긴 태블릿: 간식 장면 문구를 위쪽 벽으로 */
+@media (min-width:768px) and (max-aspect-ratio:1/1){
+  .s3 .copy{top:100px;bottom:auto;width:60vw}
+  .s1 .copy{bottom:4vh}
+  .s3{--fx:.78}
+}
+/* 모바일: 사진 위, 문구 아래, 이동량 절반 */
+@media (max-width:767px){
+  :root{--k:.5}
+  .music{padding:0}
+  .music span{display:none}
+  .art{--h0:min(62svh,125vw);height:var(--h0);width:calc(var(--h0)*2527/1512);top:68px;left:calc(50vw - var(--h0)*2527/1512*var(--mx,.5))}
+  .s1{--mx:.51}.s2{--mx:.38}.s3{--mx:.68}.s4{--mx:.48}
+  .s1 .float{left:18%}
+  .float img{width:calc(var(--w)*1.3)}
+  .copy{top:calc(68px + min(62svh,125vw));left:0;right:0;padding:24px}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .scene{height:auto}
+  .s1 .copy{animation:none}
+  .stage{position:relative}
+}
+
+/* 문구가 개를 가리지 않도록 장면별 조정 */
+@media (min-width:768px){
+  .s1 .card{width:min-content;padding:22px 26px}
+  .s1 h1{width:max-content;max-width:3.9em}
+  .s3 .glow::before{inset:-50px -10vw -40px -24px}
+}
+@media (min-width:768px) and (max-aspect-ratio:1/1){
+  .s3 .glow::before{inset:-60px -10vw -14px 0}
+}

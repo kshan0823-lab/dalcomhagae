@@ -1,0 +1,12 @@
+# 공개할 파일만 올린다. 원본 사진·영상 원본·서버 코드는 올리지 않는다.
+/*
+!/.gitignore
+!/.nojekyll
+!/index.html
+!/assets/
+!/layers/
+!/music/
+!/video/
+/video/*
+!/video/dalcomhagae-promo-16s-web.mp4
+!/video/poster.webp
